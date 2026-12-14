@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgroTag | Balança de Gado Automatizada</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-body: #0f172a;
+      --bg-card: #1e293b;
+      --bg-hover: #334155;
+      --border-color: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-green: #10b981;
+      --accent-green-hover: #059669;
+      --accent-blue: #3b82f6;
+      --accent-red: #ef4444;
+      --accent-amber: #f59e0b;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1.25rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      background-color: var(--accent-green);
+      color: #0f172a;
+      font-weight: 800;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-size: 1.1rem;
+    }
+
+    .brand-title h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    button {
+      background-color: var(--accent-green);
+      color: #0f172a;
+      border: none;
+      padding: 0.6rem 1.1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-size: 0.875rem;
+    }
+
+    button:hover {
+      background-color: var(--accent-green-hover);
+    }
+
+    button.secondary {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    button.secondary:hover {
+      background-color: #475569;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.4rem;
+    }
+
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--accent-green);
+      margin-top: 0.25rem;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.5rem;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    input[type="text"], select {
+      background-color: var(--bg-body);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 0.5rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent-green);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      max-height: 420px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    th {
+      background-color: var(--bg-body);
+      color: var(--text-secondary);
+      font-weight: 600;
+      padding: 0.75rem 1rem;
+      position: sticky;
+      top: 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    tr:hover td {
+      background-color: rgba(51, 65, 85, 0.4);
+    }
+
+    .badge {
+      padding: 0.25rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-pos {
+      background-color: rgba(16, 185, 129, 0.15);
+      color: var(--accent-green);
+    }
+
+    .badge-neg {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: var(--accent-red);
+    }
+
+    .badge-neu {
+      background-color: rgba(148, 163, 184, 0.15);
+      color: var(--text-secondary);
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .modal h3 {
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-group input {
+      width: 100%;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">AT</div>
+      <div class="brand-title">
+        <h1>AgroTag</h1>
+        <p>Balança de Gado Automatizada | Catalogação e Monitoramento NFC</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="secondary" onclick="abrirModalSimulacao()">Simular Leitura NFC</button>
+      <button onclick="carregarDados()">Atualizar Dados</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Catalogado</div>
+        <div class="kpi-value" id="kpiTotalAnimais">0</div>
+        <div class="kpi-sub">Tags NFC registradas</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Peso Médio do Rebanho</div>
+        <div class="kpi-value" id="kpiPesoMedio">0 kg</div>
+        <div class="kpi-sub" id="kpiArrobaMedia">0.0 @ média</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Peso Total Acumulado</div>
+        <div class="kpi-value" id="kpiPesoTotal">0 kg</div>
+        <div class="kpi-sub">Soma das pesagens atuais</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pesagens Registradas</div>
+        <div class="kpi-value" id="kpiTotalPesagens">0</div>
+        <div class="kpi-sub" id="kpiUltimaLeitura">Aguardando leitura</div>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Rebanho Catalogado</h2>
+          <input type="text" id="campoBusca" placeholder="Buscar por nome ou Tag UID..." onkeyup="filtrarRebanho()">
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Tag NFC (UID)</th>
+                <th>Identificação / Nome</th>
+                <th>Peso Atual</th>
+                <th>Variação</th>
+                <th>Última Pesagem</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaRebanho">
+              <tr><td colspan="5">Carregando dados da planilha...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Evolução de Peso</h2>
+          <select id="selectAnimalGrafico" onchange="atualizarGrafico()">
+            <option value="TODOS">Média Geral por Data</option>
+          </select>
+        </div>
+        <canvas id="graficoPeso" height="240"></canvas>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Histórico Completo de Pesagens</h2>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Data e Hora</th>
+              <th>Tag NFC (UID)</th>
+              <th>Identificação / Nome</th>
+              <th>Peso Registrado</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaHistorico">
+            <tr><td colspan="4">Carregando histórico...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalSimulacao">
+    <div class="modal">
+      <h3>Simular Envio ESP32 + RFID</h3>
+      <div class="form-group">
+        <label>UID da Tag NFC</label>
+        <input type="text" id="simUid" placeholder="Ex: 04A2B91C">
+      </div>
+      <div class="form-group">
+        <label>Nome / Brinco Cadastrado na Tag</label>
+        <input type="text" id="simNome" placeholder="Ex: Nelore 01">
+      </div>
+      <div class="form-group">
+        <label>Peso Lido na Balança (kg)</label>
+        <input type="number" step="0.1" id="simPeso" placeholder="Ex: 485.5">
+      </div>
+      <div class="modal-footer">
+        <button class="secondary" onclick="fecharModalSimulacao()">Cancelar</button>
+        <button onclick="enviarSimulacao()">Enviar para Planilha</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzMyGC5AK3Wbdp_eS7Ltu-_bjnKjSHZvdLQdIkUSqYz7uiYf50h4EMxXShoD-IXP1GP/exec";
+
+    let dadosRebanhoGlobal = [];
+    let dadosHistoricoGlobal = [];
+    let chartInstance = null;
+
+    async function carregarDados() {
+      if (API_URL.includes("COLE_AQUI")) {
+        alert("Configure a constante API_URL no código HTML com o link /exec do seu Google Apps Script.");
+        return;
+      }
+
+      try {
+        const resposta = await fetch(API_URL);
+        const json = await resposta.json();
+
+        if (json.status === "sucesso") {
+          dadosRebanhoGlobal = json.rebanho;
+          dadosHistoricoGlobal = json.historico;
+          atualizarKPIs();
+          renderizarTabelaRebanho(dadosRebanhoGlobal);
+          renderizarTabelaHistorico(dadosHistoricoGlobal);
+          preencherSelectAnimais();
+          atualizarGrafico();
+        }
+      } catch (erro) {
+        console.error("Erro ao buscar dados:", erro);
+      }
+    }
+
+    function atualizarKPIs() {
+      const totalAnimais = dadosRebanhoGlobal.length;
+      const pesoTotal = dadosRebanhoGlobal.reduce((acc, item) => acc + item.pesoAtual, 0);
+      const pesoMedio = totalAnimais > 0 ? (pesoTotal / totalAnimais) : 0;
+      const arrobaMedia = pesoMedio / 30;
+
+      document.getElementById("kpiTotalAnimais").innerText = totalAnimais;
+      document.getElementById("kpiPesoMedio").innerText = `${pesoMedio.toFixed(1)} kg`;
+      document.getElementById("kpiArrobaMedia").innerText = `${arrobaMedia.toFixed(1)} @ média (peso vivo)`;
+      document.getElementById("kpiPesoTotal").innerText = `${pesoTotal.toFixed(1)} kg`;
+      document.getElementById("kpiTotalPesagens").innerText = dadosHistoricoGlobal.length;
+
+      if (dadosHistoricoGlobal.length > 0) {
+        document.getElementById("kpiUltimaLeitura").innerText = `Última: ${dadosHistoricoGlobal[0].dataHora}`;
+      }
+    }
+
+    function renderizarTabelaRebanho(lista) {
+      const tbody = document.getElementById("tabelaRebanho");
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5">Nenhum animal catalogado ainda.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lista.map(animal => {
+        let classeBadge = "badge-neu";
+        let sinal = "";
+        if (animal.ganho > 0) {
+          classeBadge = "badge-pos";
+          sinal = "+";
+        } else if (animal.ganho < 0) {
+          classeBadge = "badge-neg";
+        }
+
+        return `
+          <tr>
+            <td><strong>${animal.uid}</strong></td>
+            <td>${animal.nome}</td>
+            <td><strong>${animal.pesoAtual.toFixed(1)} kg</strong></td>
+            <td><span class="badge ${classeBadge}">${sinal}${animal.ganho.toFixed(1)} kg</span></td>
+            <td>${animal.atualizacao}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderizarTabelaHistorico(lista) {
+      const tbody = document.getElementById("tabelaHistorico");
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4">Nenhuma pesagem no histórico.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lista.map(reg => `
+        <tr>
+          <td>${reg.dataHora}</td>
+          <td>${reg.uid}</td>
+          <td>${reg.nome}</td>
+          <td><strong>${reg.peso.toFixed(1)} kg</strong></td>
+        </tr>
+      `).join("");
+    }
+
+    function filtrarRebanho() {
+      const termo = document.getElementById("campoBusca").value.toLowerCase();
+      const filtrados = dadosRebanhoGlobal.filter(item =>
+        String(item.nome).toLowerCase().includes(termo) ||
+        String(item.uid).toLowerCase().includes(termo)
+      );
+      renderizarTabelaRebanho(filtrados);
+    }
+
+    function preencherSelectAnimais() {
+      const select = document.getElementById("selectAnimalGrafico");
+      const valorAtual = select.value;
+      select.innerHTML = `<option value="TODOS">Todas as Pesagens (Cronológico)</option>`;
+
+      dadosRebanhoGlobal.forEach(animal => {
+        const option = document.createElement("option");
+        option.value = animal.uid;
+        option.textContent = `${animal.nome} (${animal.uid})`;
+        select.appendChild(option);
+      });
+
+      select.value = valorAtual || "TODOS";
+    }
+
+    function atualizarGrafico() {
+      const filtro = document.getElementById("selectAnimalGrafico").value;
+      let dadosFiltrados = [...dadosHistoricoGlobal].reverse();
+
+      if (filtro !== "TODOS") {
+        dadosFiltrados = dadosFiltrados.filter(item => String(item.uid) === String(filtro));
+      }
+
+      const labels = dadosFiltrados.map(item => `${item.dataHora} (${item.nome})`);
+      const valores = dadosFiltrados.map(item => item.peso);
+
+      const ctx = document.getElementById("graficoPeso").getContext("2d");
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Peso (kg)',
+            data: valores,
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.15)',
+            borderWidth: 2,
+            tension: 0.3,
+            fill: true,
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#94a3b8', maxRotation: 45, minRotation: 0 },
+              grid: { color: '#334155' }
+            },
+            y: {
+              ticks: { color: '#94a3b8' },
+              grid: { color: '#334155' }
+            }
+          }
+        }
+      });
+    }
+
+    function abrirModalSimulacao() {
+      document.getElementById("modalSimulacao").style.display = "flex";
+    }
+
+    function fecharModalSimulacao() {
+      document.getElementById("modalSimulacao").style.display = "none";
+    }
+
+    async function enviarSimulacao() {
+      const uid = document.getElementById("simUid").value.trim();
+      const nome = document.getElementById("simNome").value.trim();
+      const peso = parseFloat(document.getElementById("simPeso").value);
+
+      if (!uid || !nome || isNaN(peso)) {
+        alert("Preencha todos os campos corretamente.");
+        return;
+      }
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ uid, nome, peso })
+        });
+
+        fecharModalSimulacao();
+        setTimeout(carregarDados, 1200);
+      } catch (erro) {
+        alert("Erro ao enviar simulação: " + erro);
+      }
+    }
+
+    window.onload = carregarDados;
+  </script>
+</body>
+</html>
